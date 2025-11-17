@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Modern Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220aa;
+      --glass: rgba(255,255,255,0.06);
+      --accent: linear-gradient(90deg,#7c3aed,#06b6d4);
+      --btn:#111827;
+      --muted: #94a3b8;
+      --success: #10b981;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{display:grid;place-items:center;padding:32px;background:radial-gradient(1200px 600px at 10% 10%, rgba(99,102,241,0.08), transparent), radial-gradient(1200px 600px at 90% 90%, rgba(6,182,212,0.06), transparent), var(--bg); color:#e6eef8}
+
+    .calculator{
+      width:360px;max-width:100%;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(2,6,23,0.6);backdrop-filter: blur(8px);
+      border:1px solid rgba(255,255,255,0.04);
+    }
+
+    .top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .brand{display:flex;gap:10px;align-items:center}
+    .logo{width:40px;height:40px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:white;font-weight:700;box-shadow:0 6px 18px rgba(124,58,237,0.18)}
+    .title{font-size:14px;font-weight:600}
+    .subtitle{font-size:11px;color:var(--muted)}
+
+    .screen{background:transparent;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);min-height:84px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end}
+    .history{font-size:13px;color:var(--muted);opacity:0.9;transform-origin:right;}
+    .display{font-size:28px;font-weight:700;color:#f8fafc;margin-top:6px;word-break:break-all}
+
+    .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+    button.key{padding:16px;border-radius:10px;border:0;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));color:#e6eef8;font-size:16px;font-weight:600;cursor:pointer;box-shadow:inset 0 -2px 0 rgba(255,255,255,0.02), 0 6px 14px rgba(2,6,23,0.6)}
+    button.key:active{transform:translateY(2px);}
+
+    .key.operator{background:linear-gradient(90deg,#7c3aed,#06b6d4);color:white}
+    .key.equal{grid-column:span 2;background:var(--success);color:#052e16}
+    .key.wide{grid-column:span 2}
+
+    .small{font-size:13px;opacity:0.9}
+
+    .controls{display:flex;gap:8px}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;color:var(--muted);font-weight:600;cursor:pointer}
+
+    .footer{margin-top:12px;text-align:center;color:var(--muted);font-size:12px}
+
+    /* Responsive tweaks */
+    @media (max-width:420px){
+      .calculator{padding:14px;border-radius:14px}
+      .display{font-size:22px}
+      button.key{padding:12px;font-size:15px}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="calculator" role="application" aria-label="Modern calculator">
+    <div class="top-row">
+      <div class="brand">
+        <div class="logo">MC</div>
+        <div>
+          <div class="title">Modern Calculator</div>
+          <div class="subtitle">Clean · Fast · Accessible</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn-ghost" id="toggleTheme" title="Toggle theme">Theme</button>
+        <button class="btn-ghost" id="clearAll" title="Clear (C)">C</button>
+      </div>
+    </div>
+
+    <div class="screen" id="screen" aria-live="polite">
+      <div class="history" id="history">&nbsp;</div>
+      <div class="display" id="display">0</div>
+    </div>
+
+    <div class="keys" role="grid" aria-label="Calculator keypad">
+      <button class="key" data-value="7">7</button>
+      <button class="key" data-value="8">8</button>
+      <button class="key" data-value="9">9</button>
+      <button class="key operator" data-value="/">÷</button>
+
+      <button class="key" data-value="4">4</button>
+      <button class="key" data-value="5">5</button>
+      <button class="key" data-value="6">6</button>
+      <button class="key operator" data-value="*">×</button>
+
+      <button class="key" data-value="1">1</button>
+      <button class="key" data-value="2">2</button>
+      <button class="key" data-value="3">3</button>
+      <button class="key operator" data-value="-">−</button>
+
+      <button class="key" data-value="0">0</button>
+      <button class="key" data-value=".">.</button>
+      <button class="key equal" id="equals">=</button>
+      <button class="key operator" data-value="+">+</button>
+
+      <button class="key wide" id="parenLeft" data-value="(">(</button>
+      <button class="key wide" id="parenRight" data-value=")">)</button>
+      <button class="key" id="backspace">⌫</button>
+      <button class="key" id="percent" data-value="%">%</button>
+    </div>
+
+    <div class="footer">Tip: You can use your keyboard. Press Enter for equals, Backspace to delete.</div>
+  </div>
+
+  <script>
+    // Simple, safe evaluator: allow only characters 0-9, operators, parentheses, dot and percent
+    const displayEl = document.getElementById('display');
+    const historyEl = document.getElementById('history');
+    const keys = document.querySelectorAll('.key');
+    const equals = document.getElementById('equals');
+    const clearAll = document.getElementById('clearAll');
+    const backspace = document.getElementById('backspace');
+    const percentBtn = document.getElementById('percent');
+
+    let expr = '';
+    let lastAnswer = null;
+
+    function sanitizeForEval(s){
+      // Replace unicode operators
+      s = s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+      // convert percentage like '50%' to '/100'
+      s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+      // final validation: only allow digits, operators, parentheses, decimal, space
+      if(!/^[-+*\/()0-9. %]+$/.test(s)) throw new Error('Invalid characters');
+      return s;
+    }
+
+    function updateScreen(){
+      displayEl.textContent = expr || '0';
+      historyEl.textContent = lastAnswer !== null ? `Ans = ${lastAnswer}` : '\u00A0';
+    }
+
+    function appendValue(v){
+      // Prevent multiple leading zeros
+      if(expr === '0' && v === '0') return;
+      // Prevent two dots in a number segment
+      if(v === '.'){
+        const parts = expr.split(/[-+*\/()]/);
+        if(parts[parts.length-1].includes('.')) return;
+      }
+      expr += v;
+      updateScreen();
+    }
+
+    keys.forEach(k => k.addEventListener('click', (e)=>{
+      const v = k.dataset.value;
+      if(!v) return;
+      // equals and other controls use separate handlers
+      if(v === '%') { appendValue('%'); return; }
+      appendValue(v);
+    }));
+
+    equals.addEventListener('click', ()=>{
+      calculate();
+    });
+
+    function calculate(){
+      if(!expr) return;
+      try{
+        const safe = sanitizeForEval(expr);
+        // eslint-disable-next-line no-new-func
+        const result = Function('return ('+safe+')')();
+        if(result === Infinity || result === -Infinity || Number.isNaN(result)) throw new Error('Math error');
+        lastAnswer = Number.isFinite(result) ? +result.toFixed(12) : result;
+        expr = String(lastAnswer);
+        updateScreen();
+      }catch(err){
+        displayEl.textContent = 'Error';
+        expr = '';
+        setTimeout(updateScreen, 1000);
+      }
+    }
+
+    clearAll.addEventListener('click', ()=>{ expr = ''; lastAnswer = null; updateScreen(); });
+
+    backspace.addEventListener('click', ()=>{ expr = expr.slice(0,-1); updateScreen(); });
+
+    // Keyboard support
+    window.addEventListener('keydown', (e)=>{
+      if(e.key >= '0' && e.key <= '9') { appendValue(e.key); e.preventDefault(); return; }
+      if(['+','-','*','/','(',')','.'].includes(e.key)){ appendValue(e.key); e.preventDefault(); return; }
+      if(e.key === 'Enter') { calculate(); e.preventDefault(); return; }
+      if(e.key === 'Backspace'){ expr = expr.slice(0,-1); updateScreen(); e.preventDefault(); return; }
+      if(e.key === '%'){ appendValue('%'); e.preventDefault(); return; }
+      if(e.key.toLowerCase() === 'c' && (e.ctrlKey || e.metaKey)){ expr=''; lastAnswer=null; updateScreen(); e.preventDefault(); }
+    });
+
+    // Theme toggle (simple)
+    const toggleBtn = document.getElementById('toggleTheme');
+    toggleBtn.addEventListener('click', ()=>{
+      if(document.documentElement.style.getPropertyValue('--bg') === '#0f1724'){
+        document.documentElement.style.setProperty('--bg','#f6f9fc');
+        document.documentElement.style.setProperty('--card','#ffffffee');
+        document.documentElement.style.setProperty('--glass','rgba(2,6,23,0.06)');
+        document.documentElement.style.setProperty('--btn','#f3f4f6');
+        document.documentElement.style.setProperty('color','#061123');
+        // invert colors for display
+        document.body.style.color = '#061123';
+      } else {
+        document.documentElement.style.setProperty('--bg','#0f1724');
+        document.documentElement.style.setProperty('--card','#0b1220aa');
+        document.documentElement.style.setProperty('--glass','rgba(255,255,255,0.06)');
+        document.documentElement.style.setProperty('--btn','#111827');
+        document.body.style.color = '#e6eef8';
+      }
+    });
+
+    // Initialize
+    updateScreen();
+  </script>
+</body>
+</html>
